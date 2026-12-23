@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 674" width="1040" height="674" role="img" aria-labelledby="title desc" lang="zh">
+  <title id="title">同一版设计，两项必做检查</title>
+  <desc id="desc">环境验证和设计快检后，导出同版文件。逐条检查和完整签核均通过才能提交工程审核。</desc>
+  <rect width="1040" height="674" fill="#f2f6f8" rx="16"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="32" y="47" fill="#132f42" font-size="30" font-weight="700" text-anchor="start">同一版设计，两项必做检查</text>
+    <text x="1008" y="45" fill="#426275" font-size="20" font-weight="400" text-anchor="end">从 EDA 到工程审核</text>
+    <rect x="32" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="52" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">01</text>
+    <text x="94" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">验证环境</text>
+    <text x="52" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">工具自检与 DRC 接口</text>
+    <text x="52" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">doctor  /  selftest</text>
+    <path d="M337 141 h19" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M354 134 v14 l10 -7Z" fill="#4b7d87"/>
+    <rect x="368" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="388" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">02</text>
+    <text x="430" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">检查设计</text>
+    <text x="388" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">重灌铺铜，运行 DRC / ERC</text>
+    <text x="388" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">CAD 快检</text>
+    <path d="M673 141 h19" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M690 134 v14 l10 -7Z" fill="#4b7d87"/>
+    <rect x="704" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="724" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">03</text>
+    <text x="766" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">冻结送审版本</text>
+    <text x="724" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">导出制造文件和复核证据</text>
+    <text x="724" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">Gerber · BOM · 坐标 · STEP</text>
+    <path d="M856 207 V232 H268 V255 M772 232 V255" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M261 252 h14 l-7 10Z" fill="#4b7d87"/>
+    <path d="M268 413 V440" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M765 252 h14 l-7 10Z" fill="#4b7d87"/>
+    <path d="M772 413 V440" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M268 440 H772 M520 440 V461" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M513 458 h14 l-7 10Z" fill="#4b7d87"/>
+    <rect x="32" y="264" width="472" height="148" rx="10" fill="#e1f4ee" stroke="#99cec0" stroke-width="1.5"/>
+    <text x="52" y="305" fill="#006b61" font-size="25" font-weight="700" text-anchor="start">逐条硬规则</text>
+    <text x="482" y="305" fill="#006b61" font-size="21" font-weight="700" text-anchor="end">check</text>
+    <text x="52" y="350" fill="#314c5d" font-size="21" font-weight="400" text-anchor="start">加工 14 项  ·  贴片 9 项</text>
+    <text x="52" y="382" fill="#314c5d" font-size="21" font-weight="400" text-anchor="start">设计 4 项  ·  项目约束 4 项</text>
+    <rect x="536" y="264" width="472" height="148" rx="10" fill="#e7effc" stroke="#b6cbed" stroke-width="1.5"/>
+    <text x="556" y="305" fill="#214d91" font-size="25" font-weight="700" text-anchor="start">完整签核</text>
+    <text x="986" y="305" fill="#214d91" font-size="21" font-weight="700" text-anchor="end">--policy</text>
+    <text x="556" y="350" fill="#314c5d" font-size="21" font-weight="400" text-anchor="start">CAD、双网表、实物脚序、光绘和装配</text>
+    <text x="556" y="382" fill="#314c5d" font-size="21" font-weight="400" text-anchor="start">独立摘要、STEP 报告和人工复核记录</text>
+    <rect x="32" y="470" width="976" height="100" rx="10" fill="#132f42" stroke="none" stroke-width="1.5"/>
+    <text x="520" y="510" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle">两项均返回 0，核清警告、豁免和适用范围</text>
+    <text x="520" y="546" fill="#d2e6f1" font-size="20" font-weight="400" text-anchor="middle">提交工程审核。样机验证、可靠性与量产批准另行完成。</text>
+    <rect x="32" y="590" width="976" height="60" rx="10" fill="#fff2e2" stroke="none" stroke-width="1.5"/>
+    <text x="520" y="628" fill="#873b0f" font-size="20" font-weight="700" text-anchor="middle">未通过时停下  ·  1 修正问题  /  2 补齐证据  /  3 停止自动修改，转人工复核</text>
+  </g>
+</svg>

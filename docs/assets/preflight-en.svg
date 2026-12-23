@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 674" width="1040" height="674" role="img" aria-labelledby="title desc" lang="en">
+  <title id="title">One revision, two required checks</title>
+  <desc id="desc">Check the workstation and design, export one revision, and run both checks before engineering review.</desc>
+  <rect width="1040" height="674" fill="#f2f6f8" rx="16"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="32" y="47" fill="#132f42" font-size="30" font-weight="700" text-anchor="start">One revision, two required checks</text>
+    <text x="1008" y="45" fill="#426275" font-size="20" font-weight="400" text-anchor="end">From EDA to engineering review</text>
+    <rect x="32" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="52" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">01</text>
+    <text x="94" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">Verify tools</text>
+    <text x="52" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">Test CLI and DRC access</text>
+    <text x="52" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">doctor  /  selftest</text>
+    <path d="M337 141 h19" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M354 134 v14 l10 -7Z" fill="#4b7d87"/>
+    <rect x="368" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="388" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">02</text>
+    <text x="430" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">Inspect the board</text>
+    <text x="388" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">Refill pours, run DRC / ERC</text>
+    <text x="388" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">CAD screen</text>
+    <path d="M673 141 h19" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M690 134 v14 l10 -7Z" fill="#4b7d87"/>
+    <rect x="704" y="76" width="304" height="130" rx="10" fill="#fff" stroke="#ccdae1" stroke-width="1.5"/>
+    <text x="724" y="114" fill="#006b61" font-size="21" font-weight="700" text-anchor="start">03</text>
+    <text x="766" y="114" fill="#132f42" font-size="23" font-weight="700" text-anchor="start">Freeze the revision</text>
+    <text x="724" y="153" fill="#314c5d" font-size="20" font-weight="400" text-anchor="start">Export files and evidence</text>
+    <text x="724" y="182" fill="#426275" font-size="19" font-weight="400" text-anchor="start">Gerber · BOM · CPL · STEP</text>
+    <path d="M856 207 V232 H268 V255 M772 232 V255" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M261 252 h14 l-7 10Z" fill="#4b7d87"/>
+    <path d="M268 413 V440" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M765 252 h14 l-7 10Z" fill="#4b7d87"/>
+    <path d="M772 413 V440" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M268 440 H772 M520 440 V461" fill="none" stroke="#4b7d87" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M513 458 h14 l-7 10Z" fill="#4b7d87"/>
+    <rect x="32" y="264" width="472" height="148" rx="10" fill="#e1f4ee" stroke="#99cec0" stroke-width="1.5"/>
+    <text x="52" y="305" fill="#006b61" font-size="25" font-weight="700" text-anchor="start">Rule checks</text>
+    <text x="482" y="305" fill="#006b61" font-size="21" font-weight="700" text-anchor="end">check</text>
+    <text x="52" y="350" fill="#314c5d" font-size="19" font-weight="400" text-anchor="start">14 fabrication  ·  9 assembly</text>
+    <text x="52" y="382" fill="#314c5d" font-size="19" font-weight="400" text-anchor="start">4 design  ·  4 project constraints</text>
+    <rect x="536" y="264" width="472" height="148" rx="10" fill="#e7effc" stroke="#b6cbed" stroke-width="1.5"/>
+    <text x="556" y="305" fill="#214d91" font-size="25" font-weight="700" text-anchor="start">Evidence audit</text>
+    <text x="986" y="305" fill="#214d91" font-size="21" font-weight="700" text-anchor="end">--policy</text>
+    <text x="556" y="350" fill="#314c5d" font-size="19" font-weight="400" text-anchor="start">CAD, netlists, pin mapping, CAM and assembly</text>
+    <text x="556" y="382" fill="#314c5d" font-size="19" font-weight="400" text-anchor="start">Pinned hashes, STEP reports and human review</text>
+    <rect x="32" y="470" width="976" height="100" rx="10" fill="#132f42" stroke="none" stroke-width="1.5"/>
+    <text x="520" y="510" fill="#ffffff" font-size="25" font-weight="700" text-anchor="middle">Both exit 0. Review warnings, waivers and scope.</text>
+    <text x="520" y="546" fill="#d2e6f1" font-size="20" font-weight="400" text-anchor="middle">Submit for engineering review. Prototype tests and production approval follow separately.</text>
+    <rect x="32" y="590" width="976" height="60" rx="10" fill="#fff2e2" stroke="none" stroke-width="1.5"/>
+    <text x="520" y="628" fill="#873b0f" font-size="20" font-weight="700" text-anchor="middle">Stop on failure   ·   1 Fix the issue   /   2 Supply evidence   /   3 Stop edits and escalate</text>
+  </g>
+</svg>
