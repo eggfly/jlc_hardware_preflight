@@ -1,0 +1,13 @@
+[order]
+material="FR4"
+process="through"
+edge="routed"
+layers=2
+thickness=1.6
+copper_oz=1
+via="standard"
+finish="LF-HASL"
+assembly="none"
+
+[files]
+gerber="*.zip"

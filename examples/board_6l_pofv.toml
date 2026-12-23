@@ -1,0 +1,100 @@
+# 通用 6 层 0.8mm 盘中孔单面贴片项目策略示例（全合成通用模板，不含任何真实项目数据）
+# 私有工程 UUID 与锁定基线只填写在业务仓库受保护副本中。多 PCB 工程必须指定 board_id。
+pours=4
+exclude=["J_DBG","H1","TP1","TP2","TP3","TP4"]
+
+[order]
+material="FR4"
+process="through"
+edge="routed"
+layers=6
+thickness=0.8
+copper_oz=1
+via="POFV"
+finish="ENIG"
+assembly="top"
+
+[files]
+review="review.json"
+qspi="qspi-lengths.json"
+gerber="gerber.zip"
+project="*.epro2"
+sch="sch-netlist.json"
+pcb="pcb-netlist.json"
+drc="drc.json"
+erc="erc.json"
+bom="BOM.csv"
+cpl="CPL.csv"
+connectivity="cam-connectivity.json"
+solid="step-collision.json"
+step="*.step"
+manifest="manifest.json"
+buses="sdio-routes.json"
+
+[parts.R10]
+"Supplier Part"="C25879"
+Value="10kΩ"
+[parts.R11]
+"Supplier Part"="C25741"
+Value="100kΩ"
+
+[required_sources]
+"J_BAT.2"="VBAT_IN"
+
+[pinout]
+J_BAT=["GND","VBAT_IN","",""]
+J_DBG=["SWDIO","SWCLK"]
+J_DISP=[
+  "GND","SPI_CLK","SPI_D0","SPI_D1","SPI_D2","SPI_D3",
+  "DISP_CS_N","DISP_RST_N","DISP_TE","VDD_3V3","I2C_SCL","I2C_SDA"
+]
+
+# 仅示意，锁定件须以独立保管的实际基线为准。
+[locks]
+J_BAT=["example-battery",5.0,5.0,0,1]
+J_DBG=["example-debug",10.0,5.0,0,1]
+J_DISP=["example-display",15.0,5.0,0,1]
+
+[mechanical_pins]
+J_BAT=["3","4"]
+
+[pickup_mm]
+J_BAT=[0.0,0.0]
+
+[anchors.J_BAT]
+"1"=[-1.0,0.0]
+"2"=[1.0,0.0]
+
+[anchors.J_DBG]
+"1"=[-0.5,0.0]
+"2"=[0.5,0.0]
+
+[anchors.J_DISP]
+"1"=[-1.0, 1.0]
+"2"=[-0.6, 1.0]
+"3"=[-0.2, 1.0]
+"4"=[ 0.2, 1.0]
+"5"=[ 0.6, 1.0]
+"6"=[ 1.0, 1.0]
+"7"=[ 1.0,-1.0]
+"8"=[ 0.6,-1.0]
+"9"=[ 0.2,-1.0]
+"10"=[-0.2,-1.0]
+"11"=[-0.6,-1.0]
+"12"=[-1.0,-1.0]
+
+[paste.J_BAT]
+1=true
+2=true
+3=true
+4=true
+[paste.J_DBG]
+1=false
+2=false
+
+[lengths.QSPI]
+nets=["SPI_CLK","SPI_D0","SPI_D1","SPI_D2","SPI_D3"]
+max_mm=5.0
+
+[buses]
+SDIO0=5.0

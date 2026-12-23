@@ -1,0 +1,148 @@
+# Capability values for the test suite only. They are NOT a statement about any real fab.
+[meta]
+name = "test profile"
+
+[[cap]]
+key = "board.layer_counts"
+value = [1, 2, 4, 6]
+source = "test"
+
+[[cap]]
+key = "board.min_size_mm"
+value = [5, 5]
+source = "test"
+
+[[cap]]
+key = "board.max_size_mm"
+value = [300, 400]
+source = "test"
+
+[[cap]]
+key = "board.thickness_options_mm"
+value = [0.8, 1.0, 1.2, 1.6]
+source = "test"
+
+[[cap]]
+key = "finish.options"
+value = ["HASL", "LF-HASL", "ENIG"]
+source = "test"
+
+[[cap]]
+key = "trace.min_width_outer_mm"
+value = 0.1
+source = "test"
+
+[[cap]]
+key = "trace.min_width_inner_mm"
+value = 0.09
+source = "test"
+
+[[cap]]
+key = "trace.min_spacing_outer_mm"
+value = 0.1
+source = "test"
+
+[[cap]]
+key = "trace.min_spacing_inner_mm"
+value = 0.09
+source = "test"
+
+[[cap]]
+key = "via.min_drill_mm"
+value = 0.2
+source = "test"
+
+[[cap]]
+key = "via.min_pad_mm"
+value = 0.45
+source = "test"
+
+[[cap]]
+key = "via.min_annular_mm"
+value = 0.1
+source = "test"
+
+[[cap]]
+key = "via.min_via_to_via_mm"
+value = 0.2
+source = "test"
+
+[[cap]]
+key = "drill.min_pth_mm"
+value = 0.5
+source = "test"
+
+[[cap]]
+key = "drill.min_npth_mm"
+value = 0.5
+source = "test"
+
+[[cap]]
+key = "drill.max_mm"
+value = 6.3
+source = "test"
+
+[[cap]]
+key = "drill.min_slot_width_mm"
+value = 0.5
+source = "test"
+
+[[cap]]
+key = "drill.min_pth_annular_mm"
+value = 0.2
+source = "test"
+
+[[cap]]
+key = "drill.min_hole_to_hole_mm"
+value = 0.45
+source = "test"
+
+[[cap]]
+key = "edge.min_copper_clearance_mm"
+value = 0.2
+source = "test"
+
+[[cap]]
+key = "edge.min_hole_clearance_mm"
+value = 0.3
+source = "test"
+
+[[cap]]
+key = "via_in_pad.allowed_processes"
+value = ["pofv"]
+source = "test"
+
+[[cap]]
+key = "via_in_pad.min_drill_mm"
+value = 0.15
+source = "test"
+
+[[cap]]
+key = "via_in_pad.max_drill_mm"
+value = 0.5
+source = "test"
+
+[[cap]]
+key = "outline.min_router_bit_mm"
+value = 1.0
+source = "test"
+
+[[cap]]
+key = "mask.min_dam_mm"
+value = 0.1
+source = "test"
+
+[[cap]]
+key = "silk.min_line_mm"
+value = 0.15
+source = "test"
+
+[[cap]]
+key = "cost.via_free_min_drill_mm"
+value = 0.25
+source = "test"
+
+[[cap]]
+key = "cost.via_free_min_pad_mm"
+value = 0.45
+source = "test"

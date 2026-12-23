@@ -1,0 +1,25 @@
+# Made-up limits for the assembly tests. Not a statement about any fab.
+[meta]
+fab = "test"
+
+[[cap]]
+key = "smt.part_number_regex"
+value = '^C\d+$'
+source = "test"
+
+[[cap]]
+key = "smt.min_part_center_to_edge_mm"
+value = 1.0
+source = "test"
+
+[[cap]]
+key = "smt.min_passive_imperial"
+value = "0201"
+when = { assembly = "economic" }
+surcharge = true
+source = "test"
+
+[[cap]]
+key = "smt.min_passive_imperial"
+value = "0201"
+source = "test"

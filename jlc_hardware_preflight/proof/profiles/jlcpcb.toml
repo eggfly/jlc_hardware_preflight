@@ -1,0 +1,454 @@
+# JLCPCB (international site) capability profile for rigid FR-4 boards.
+#
+# confidence:
+#   verified   read on the official page on the `checked` date by a maintainer
+#   secondary  taken from an official page through a summary, or from a help article not re-read line by line
+#   derived    the fab does not publish this number; the value is derived from a published one (see note)
+# A number that the fab does not publish and that cannot be derived is NOT in this file:
+# the rule that needs it reports UNVERIFIED instead of guessing.
+#
+# Found a wrong or outdated value? That is exactly the kind of PR this repo wants:
+# change the entry, update `checked`, and quote the sentence from the source page in the PR.
+
+[meta]
+name = "JLCPCB rigid FR-4 (jlcpcb.com)"
+checked = "2026-12-23"
+P = "https://jlcpcb.com/capabilities/pcb-capabilities"
+
+# ---------------------------------------------------------------- board
+[[cap]]
+key = "board.layer_counts"
+value = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32]
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Up to 32 layers in standard production."
+
+[[cap]]
+key = "board.thickness_options_mm"
+value = [0.8, 1.0, 1.2, 1.6, 2.0]
+when = { layers = 6 }
+source = "https://jlcpcb.com/6-layer-pcb"
+confidence = "secondary"
+
+[[cap]]
+key = "board.thickness_options_mm"
+value = [0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
+when = { layers_max = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Thickness for FR4: 0.4/0.6/0.8/1.0/1.2/1.6/2.0 mm (2.5 mm and above are for 12+ layers only)."
+
+[[cap]]
+key = "board.thickness_options_mm"
+value = [0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
+when = { layers = 4 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "secondary"
+note = "The page gives one FR-4 list for all layer counts; the per-layer-count list is only on the order form. 0.4 mm left out for 4 layers until someone verifies it."
+# 8+ layers: no entry on purpose -> UNVERIFIED until someone adds the order-form list.
+
+[[cap]]
+key = "board.min_size_mm"
+value = [3, 3]
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "For thickness >= 0.6 mm; thinner boards need manual review. Castellated / plated-edge boards: 10 x 10 mm."
+
+[[cap]]
+key = "board.max_size_mm"
+value = [599, 497]
+when = { thickness_mm_max = 0.79 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "board.max_size_mm"
+value = [606, 510]
+when = { layers = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "board.max_size_mm"
+value = [670, 600]
+when = { layers = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "board.max_size_mm"
+value = [663, 593]
+when = { layers = 4 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "board.max_size_mm"
+value = [656, 586]
+when = { layers_min = 6 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+# ---------------------------------------------------------------- surface finish
+[[cap]]
+key = "finish.options"
+value = ["ENIG", "OSP"]
+when = { layers_min = 6 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "FR-4 boards with 6 or more layers do not support HASL."
+
+[[cap]]
+key = "finish.options"
+value = ["ENIG", "OSP"]
+when = { thickness_mm_max = 0.4 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Boards with thickness <= 0.4 mm do not support HASL. OSP is not offered on single-sided FR-4."
+
+[[cap]]
+key = "finish.options"
+value = ["HASL", "LF-HASL", "ENIG", "OSP"]
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+# ---------------------------------------------------------------- traces
+[[cap]]
+key = "trace.min_width_outer_mm"
+value = 0.10
+when = { layers_max = 2, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_width_outer_mm"
+value = 0.09
+when = { layers_min = 4, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Multilayer 0.09/0.09 mm (3.5/3.5 mil); 3 mil only in BGA fan-outs. 3.0-3.5 mil carries a surcharge."
+
+[[cap]]
+key = "trace.min_width_outer_mm"
+value = 0.16
+when = { layers_max = 2, outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_width_outer_mm"
+value = 0.15
+when = { layers_min = 4, outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_spacing_outer_mm"
+value = 0.10
+when = { layers_max = 2, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_spacing_outer_mm"
+value = 0.09
+when = { layers_min = 4, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_spacing_outer_mm"
+value = 0.16
+when = { layers_max = 2, outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_spacing_outer_mm"
+value = 0.15
+when = { layers_min = 4, outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "trace.min_width_inner_mm"
+value = 0.09
+when = { layers_min = 4, inner_cu_oz = [0.5, 1] }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "derived"
+note = "The page lists width/spacing by outer copper weight and layer count only; the multilayer 1 oz figure is applied to 0.5 oz and 1 oz inner layers. Inner 2 oz has no entry."
+
+[[cap]]
+key = "trace.min_spacing_inner_mm"
+value = 0.09
+when = { layers_min = 4, inner_cu_oz = [0.5, 1] }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "derived"
+note = "See trace.min_width_inner_mm."
+
+# ---------------------------------------------------------------- drills and vias
+[[cap]]
+key = "via.min_drill_mm"
+value = 0.15
+when = { layers_min = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Min. via hole/diameter 0.15/0.25 mm. Preferred minimum hole 0.2 mm. 0.1/0.15 mm holes, and 0.2/0.25 mm holes with pad < 0.45 mm, cost more (see cost.* entries)."
+
+[[cap]]
+key = "via.min_drill_mm"
+value = 0.3
+when = { layers = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "via.min_pad_mm"
+value = 0.25
+when = { layers_min = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "via.min_pad_mm"
+value = 0.5
+when = { layers = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "via.min_annular_mm"
+value = 0.05
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Via diameter should be 0.1 mm (0.15 mm preferred) larger than the hole, i.e. 0.05 mm ring per side (0.075 preferred)."
+
+[[cap]]
+key = "cost.via_free_min_drill_mm"
+value = 0.2
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Holes of 0.1 or 0.15 mm cost more with any pad size."
+
+[[cap]]
+key = "cost.via_free_min_pad_mm"
+value = 0.45
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "0.2 or 0.25 mm holes with via diameter less than 0.45 mm cost more. So 0.20/0.45 is free, 0.20/0.40 is not."
+
+[[cap]]
+key = "drill.min_pth_mm"
+value = 0.15
+when = { layers_min = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Drill range 0.15-6.3 mm. For component holes the page recommends PTH >= 0.5 mm so mask or tin does not block the hole."
+
+[[cap]]
+key = "drill.min_pth_mm"
+value = 0.3
+when = { layers = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "drill.min_npth_mm"
+value = 0.5
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "drill.max_mm"
+value = 6.3
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Holes >= 6.3 mm are routed from a smaller drilled hole."
+
+[[cap]]
+key = "drill.min_slot_width_mm"
+value = 0.5
+when = { layers_max = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Plated slots. Slot length at least 2x width. Non-plated slots: 1.0 mm (outline.min_router_bit_mm)."
+
+[[cap]]
+key = "drill.min_slot_width_mm"
+value = 0.35
+when = { layers_min = 4 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "drill.min_pth_annular_mm"
+value = 0.18
+when = { layers_max = 2, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "2-layer 1 oz: recommended 0.25 mm, absolute minimum 0.18 mm."
+
+[[cap]]
+key = "drill.min_pth_annular_mm"
+value = 0.15
+when = { layers_min = 4, outer_cu_oz = 1 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Multilayer 1 oz: recommended 0.20 mm, absolute minimum 0.15 mm."
+
+[[cap]]
+key = "drill.min_pth_annular_mm"
+value = 0.254
+when = { outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "via.min_via_to_via_mm"
+value = 0.2
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Via hole-to-hole spacing (wall to wall)."
+
+[[cap]]
+key = "drill.min_hole_to_hole_mm"
+value = 0.45
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Pad (component) hole-to-hole spacing."
+
+# ---------------------------------------------------------------- via-in-pad
+[[cap]]
+key = "via_in_pad.allowed_processes"
+value = ["pofv", "copper-paste"]
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Epoxy (or copper paste) filled and capped. Default and free for 6 layers and above; a paid option on 4 layers; not confirmed for 2 layers. Without it the assembly service solders as-is and takes no responsibility for the joint."
+
+[[cap]]
+key = "via_in_pad.min_drill_mm"
+value = 0.15
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "via_in_pad.max_drill_mm"
+value = 0.55
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Compatible with via diameters from 0.15 to 0.55 mm; the via-covering help article says filling is not guaranteed above 0.5 mm."
+
+# ---------------------------------------------------------------- outline
+[[cap]]
+key = "edge.min_copper_clearance_mm"
+value = 0.2
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Copper clearance from routed board edges and routed slots >= 0.2 mm. V-cut edges need 0.4 mm: waive-and-raise or override this entry in a project profile when the panel is V-cut."
+
+[[cap]]
+key = "edge.min_hole_clearance_mm"
+value = 0.2
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "derived"
+note = "Not published for ordinary holes. A plated hole wall is copper, so the routed-edge copper clearance is applied. Castellated holes follow their own rules and need a human waiver."
+
+[[cap]]
+key = "outline.min_router_bit_mm"
+value = 1.0
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "derived"
+note = "The page gives 'Min. Non-Plated Slots 1.0 mm' made by CNC; the router bit diameter itself is not published. 0.8-1.0 mm slots appear only in the extra-charge article."
+
+# ---------------------------------------------------------------- solder mask / legend
+[[cap]]
+key = "mask.min_dam_mm"
+value = 0.20
+when = { outer_cu_oz = 2 }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "mask.min_dam_mm"
+value = 0.10
+when = { mask_color = ["green", "red", "yellow", "blue", "purple"] }
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+
+[[cap]]
+key = "mask.min_dam_mm"
+value = 0.13
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Black and white mask; also used when [order].mask_color is not set."
+
+[[cap]]
+key = "silk.min_line_mm"
+value = 0.15
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+confidence = "verified"
+note = "Text height >= 1.0 mm; pad to silkscreen >= 0.15 mm (closer silkscreen is clipped)."
+
+# ---------------------------------------------------------------- assembly (PCBA)
+[[cap]]
+key = "smt.part_number_regex"
+value = "^C\\d+$"
+source = "https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly"
+confidence = "secondary"
+note = "JLCPCB / LCSC part number. Parts without one must be consigned or pre-ordered (global sourcing) before the order."
+
+[[cap]]
+key = "smt.min_part_center_to_edge_mm"
+value = 0.3
+when = { assembly = "economic" }
+source = "https://jlcpcb.com/help/article/39-pcb-assembly-faqs-part-2"
+confidence = "secondary"
+note = "Economic assembly: tracks and parts more than 0.3 mm from the edge."
+
+[[cap]]
+key = "smt.min_part_center_to_edge_mm"
+value = 2.5
+source = "https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service"
+confidence = "secondary"
+note = "Standard assembly DFM clause: component body >= 2.5 mm from the board edge; boards that cannot keep it get 5 mm edge rails (added by default)."
+
+[[cap]]
+key = "smt.min_passive_imperial"
+value = "0402"
+when = { assembly = "economic" }
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"
+
+[[cap]]
+key = "smt.min_passive_imperial"
+value = "01005"
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"
+
+[[cap]]
+key = "smt.sides"
+value = ["top"]
+when = { assembly = "economic" }
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"
+note = "Economic assembly is single-sided; standard assembly places both sides."
+
+[[cap]]
+key = "smt.board_thickness_range_mm"
+value = [0.8, 1.6]
+when = { assembly = "economic" }
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"
+
+[[cap]]
+key = "smt.min_ic_pitch_mm"
+value = 0.40
+when = { assembly = "economic" }
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"
+
+[[cap]]
+key = "smt.min_ic_pitch_mm"
+value = 0.35
+source = "https://jlcpcb.com/capabilities/pcb-assembly-capabilities"
+confidence = "secondary"

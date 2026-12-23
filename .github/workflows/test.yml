@@ -1,0 +1,33 @@
+name: preflight-regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover -s tests -v
+      - run: jlc-preflight --help
+      - name: Require EDA001 to reject a missing adapter
+        run: |
+          rc=0
+          env -u PREFLIGHT_DRC_ADAPTER jlc-preflight doctor --eda adapter --json > doctor.json || rc=$?
+          test "$rc" -eq 2
+          grep -q EDA001 doctor.json
+      - run: jlc-preflight rules
+      - run: jlc-preflight caps
+      - run: |
+          for f in AGENTS.md CLAUDE.md GEMINI.md docs/lessons.md docs/fab.md docs/contract.md docs/models.md CONTRIBUTING.md; do
+            test -s "$f"
+          done
+          grep -q "jlc_hardware_preflight/pulls" AGENTS.md CLAUDE.md GEMINI.md

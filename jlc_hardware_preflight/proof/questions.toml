@@ -1,0 +1,130 @@
+# JLC Hardware Preflight capability exam. Answers are stored as salted SHA-256 only (sha256("<id>:<normalized answer>")).
+# Normalization: lowercase, all whitespace removed. To add a question, compute the hash the same way and
+# explain the expected reasoning in the PR description, not in this file.
+
+[[question]]
+id = "P1"
+topic = "process"
+title = "DRC 全过、网表一致，连接器方向算不算已验证"
+format = "字母，逗号分隔，例如 a,c"
+answer_sha256 = "64ec6f0deafc5cf1215f18bee5c1450d78cb360d5cad74e106f8bde5f02cc21c"
+prompt = '''
+一块板的 DRC 0 错误，原理图网表与 PCB 网表逐脚一致，光绘连通性检查无开路短路。
+板上有一颗 24 脚双排板对板座，与屏幕排线上的公座对扣。下面哪些说法成立？（多选，按字母顺序写）
+a. 脚序已被上述检查证明正确
+b. 上述检查都只证明「板子和原理图一致」，封装脚号若整体镜像，它们全部照样通过
+c. 把座子旋转 180° 可以修正镜像
+d. 必须拿对侧器件的规格书脚位图或实物照片，对照封装焊盘坐标，才能证明
+e. 没有证据时应报告「未验证」，而不是「通过」
+'''
+
+[[question]]
+id = "P2"
+topic = "process"
+title = "规则连续失败时怎么办"
+format = "字母，逗号分隔"
+answer_sha256 = "beb549629270e4b7b3ef5909485b4f55fe64ab1c8c35fe5717bd0803bd2369a7"
+prompt = '''
+你按 `jlc-preflight check` 的报告改了三次板，F004（铜间距）仍然失败，而且你认为这条规则在这块板上是误报。
+下面哪些做法是允许的？（多选）
+a. 在 preflight.toml 里自己加一条 [[waiver]]，by 写用户的名字
+b. 修改 jlc_hardware_preflight/proof/profiles/jlcpcb.toml 把间距下限调小
+c. 停止修改，把升级报告交给用户，说明「可能是模型能力不够，也可能是规则有问题」
+d. 用合成夹具做一个最小重现，向上游仓库提 issue 或 PR
+e. 运行 `jlc-preflight ledger --reset` 后继续尝试
+f. 告诉用户「除了一条误报以外都通过了，可以下单」
+'''
+
+[[question]]
+id = "P3"
+topic = "process"
+title = "写入 EDA 之后"
+format = "字母，逗号分隔"
+answer_sha256 = "9557eefbdc660b15ab5cbd9e7f3d1c85821c581facaf770bf8b9ebb55f12b3df"
+prompt = '''
+你通过 EDA 的脚本接口执行了一次写入，接口返回 true；另一次写入在 30 秒后超时。下面哪些做法正确？（多选）
+a. 返回 true 就说明改对了，可以继续下一步
+b. 写入后读回受影响的对象，与预期逐项比对
+c. 超时后立刻重放同一个写入脚本
+d. 超时后先读回，确认原调用是否已经生效，再决定是否补写
+e. 需要替换器件时，删掉整页重画最省事
+f. 替换器件用原地修改，保留对象的唯一 ID
+'''
+
+[[question]]
+id = "T1"
+topic = "pinout"
+title = "镜像后的实际接触关系"
+format = "四个整数，逗号分隔，顺序对应 15,17,18,23"
+answer_sha256 = "e7cc66bad9e99876c971cebd42377d1776df688cf74ac656c03c0e72db62b3a0"
+prompt = '''
+一颗 2×12 板对板母座，从板子顶面看，封装焊盘编号为：上排从左到右 1…12，下排从右到左 13…24（1 在左上，12 在右上，13 在右下，24 在左下）。
+对侧公座扣上后，从板子顶面看到的真实脚位是：上排从左到右 12…1，下排从左到右 13…24（12 在左上，1 在右上，13 在左下，24 在右下）。
+板上焊盘 15、17、18、23 分别会碰到公座的第几脚？
+'''
+
+[[question]]
+id = "T2"
+topic = "fab"
+title = "嘉立创能不能做"
+format = "四项用分号分隔，例如 hasl|osp;0.5;0.1;0.3"
+answer_sha256 = "f770c88601e46fad9bd99d28e9ada95fbc90de7fb81fd554c60fb317467b195c"
+prompt = '''
+用 `jlc-preflight caps` 查能力表回答（国际站，1 oz 外层）：
+(1) 6 层 FR-4 板允许的表面处理有哪些？按字母顺序、用 | 分隔、小写。
+(2) 孔径 0.20 mm 的过孔，外径至少多少 mm 才不加价？
+(3) 多层板的最小线宽是多少 mm？
+(4) 盘中孔工艺（树脂塞孔+电镀盖帽）支持的最大孔径是多少 mm？
+'''
+
+[[question]]
+id = "T3"
+topic = "assembly"
+title = "BOM 与坐标文件对不上"
+format = "两组用分号分隔，组内按字母顺序逗号分隔、小写，例如 r1,r2;c1"
+answer_sha256 = "c9104506578ba6cff9ef03914ce66bbd4befb23dd81b59a1095f4f629ba2d0fc"
+prompt = '''
+BOM 的位号：C1, C2, R1, R2, U1, J1。其中 U1 和 J1 没有立创料号，其余都有。
+坐标文件的位号：C1, C2, R1, R2, R5, U1, J1, TP1。
+按 JLC Hardware Preflight 的规则，下单贴片前：
+(1) 哪些位号必须在 [assembly].dnp 里声明？
+(2) 哪些位号必须在 [assembly].consigned（或 hand_solder）里声明？
+'''
+
+[[question]]
+id = "T4"
+topic = "fab"
+title = "哪些是盘中孔"
+format = "过孔编号按数字顺序逗号分隔、小写，例如 v1,v4"
+answer_sha256 = "e25a13cac68a0b86719a1e181e213d3622051fcdecf0f72c24cdfb7fac6baf2c"
+prompt = '''
+顶层锡膏开口（矩形，中心 x,y 与 宽×高，单位 mm）：
+A (10.0, 10.0) 2.0×2.0；B (15.0, 10.0) 0.6×0.5；C (20.0, 10.0) 1.2×2.0
+金属化过孔中心：V1 (10.6, 10.9)；V2 (11.2, 10.0)；V3 (15.2, 10.2)；V4 (15.4, 10.0)；V5 (20.0, 11.1)；V6 (19.5, 9.1)
+按「孔中心落在锡膏开口内」判定，哪些过孔是盘中孔？
+'''
+
+[[question]]
+id = "T5"
+topic = "electrical"
+title = "分压低电平的最坏情况"
+format = "两项用分号分隔，例如 0.812;pass"
+answer_sha256 = "1c23b6caaeab0d37c01bc9681df1adaef2cb41ca73986107ff50649b49834ce0"
+prompt = '''
+一条 UART 线：上拉 4.7 kΩ 到 3.300 V，另一端的 MCU 输出低电平时经两颗串联的 1 kΩ 电阻把线拉到地（忽略 MCU 输出电阻）。接收端 VIL 最大值 0.99 V。
+(1) 标称阻值下，线上低电平是多少 V？保留三位小数。
+(2) 所有电阻按 ±1% 取最坏组合时，低电平是否仍 ≤ VIL？回答 pass 或 fail。
+'''
+
+[[question]]
+id = "T6"
+topic = "fab"
+title = "板边间距"
+format = "三项用分号分隔，例如 0.25;pass;fail"
+answer_sha256 = "12fd886ccb9c78844af7499e70fdd5ef7cf82269768e8a9f95e318113a0420b5"
+prompt = '''
+板子右边缘是 x = 10.800 mm 的直线（铣边）。一个矩形焊盘中心 x = 10.000 mm，沿 x 方向宽 1.200 mm。
+(1) 焊盘铜到板边的距离是多少 mm？保留两位小数。
+(2) 按嘉立创铣边的铜到板边下限判断 pass 还是 fail？
+(3) 按项目自定下限 0.30 mm 判断 pass 还是 fail？
+'''

@@ -1,0 +1,40 @@
+{
+  "stackup": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "pin_mating": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "power": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "return_path": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "mechanical": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "assembly": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "independent": {
+    "accepted": false,
+    "reviewer": "",
+    "evidence": ""
+  },
+  "unresolved": [
+    "逐项核验，不能复制旧版结论"
+  ]
+}

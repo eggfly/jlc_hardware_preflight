@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jlc-hardware-preflight"
+version = "0.3.0"
+description = "Offline DFM, evidence-chain, and AI-hallucination preflight gate for JLCPCB (EasyEDA Pro & KiCad)"
+requires-python = ">=3.11"
+dependencies = ["shapely>=2.0,<3"]
+readme = "README.md"
+license = {text="MIT"}
+
+[project.scripts]
+jlc-preflight = "jlc_hardware_preflight.cli:main"
+
+[tool.setuptools]
+packages = ["jlc_hardware_preflight", "jlc_hardware_preflight.proof", "jlc_hardware_preflight.proof.loaders", "jlc_hardware_preflight.proof.rules"]
+
+[tool.setuptools.package-data]
+jlc_hardware_preflight = ["rules/*.json"]
+"jlc_hardware_preflight.proof" = ["*.toml", "profiles/*.toml"]
