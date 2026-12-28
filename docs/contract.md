@@ -15,6 +15,14 @@ jlc-preflight /path/to/project.epro2 --tier jlc_4l_6l_standard --model gemini --
 - KiCad 模式下自动读取同名工程对应的 `.xml` 网表、`.kicad_sch` / `.kicad_sym` 与同目录 `drc.json`。
 - 执行 `JLC-001..009`（含 Shapely `STRtree` 源级异网走线净距 `JLC-003B`）与 `AI-101..105`。
 
+#### AI-102 关键器件布局
+
+规则同时查网名和 IC 引脚功能。KiCad 读取焊盘及同名 XML 的 `pinfunction`，专业版按器件、符号、引脚编号和物理焊盘关联。自动命名的网络也可识别。多功能脚没有独立功能依据时不猜测复用状态。没有可识别网名和脚名时，只对部分典型晶振、反馈接法提示复核，无法覆盖任意拓扑。
+
+每个位号最多报告一次。JSON 的 `ref` 为被查位号，`measurements[]` 逐项保留 `net`、`pin`、`controller`、`controller_pin`、`kind`、`topology`、`center_mm`、`pad_mm` 和 `limit_mm`。两种距离分别按封装原点和同网焊盘中心计算平面直线距离。缺少可配对的焊盘时不填虚构距离。
+
+一般按两种距离中较大者检查。[电感输出直采候选](lessons.md) 只按焊盘距判超限，限内也报 `REVIEW`。多颗 IC 有歧义时保留全部配对，全部超限才报 `BLOCK`，其余报 `REVIEW`。同一位号取最严重结果。重复拦截仍按 E19 处理，升级规则前后的问题描述可能不同，请保留原报告。
+
 ### 2. 光绘与钻孔真多边形筛查（`--fab-only`）
 ```sh
 jlc-preflight /path/to/gerber_dir --policy examples/fab.toml --fab-only --format md > fab-report.md

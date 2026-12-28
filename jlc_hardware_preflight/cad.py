@@ -16,6 +16,7 @@ from shapely import LineString, Point, STRtree, box
 from shapely.affinity import rotate
 from shapely.ops import nearest_points
 
+from .placement import check_placement
 from .proof.loaders.design import _make_pad, parse_epru
 
 MIL_TO_MM = 0.0254
@@ -198,9 +199,16 @@ class BoardData:
         self.hold_fp_refs: list[str] = []
         self.sch_pin_types: collections.Counter[str] = collections.Counter()
         self.net_to_pins: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
+        # Keep contradictory function names rather than trusting whichever document came last.
+        self.pin_functions: dict[tuple[str, str], set[str]] = collections.defaultdict(set)
+        self.uncertain_nets: set[str] = set()
         self.epro_outline_closed_polys: int = 0
         self.epro_multilayer_cutouts: int = 0
         self.panel_fiducials: int = 0
+
+
+def _valid_at(at):
+    return bool(at and len(at) >= 3 and all(math.isfinite(fval(v, math.nan)) for v in at[1:4]))
 
 
 def load_kicad_board(pcb_path: Path) -> BoardData:
@@ -392,6 +400,11 @@ def load_kicad_board(pcb_path: Path) -> BoardData:
                     raw_n = str(pnet[1])
                     net_name = net_id_map.get(raw_n, "" if raw_n == "0" else raw_n)
 
+                if not (_valid_at(at) and _valid_at(pat)):
+                    bd.incomplete.append(f"{ref}.{pin_num} 缺少有效坐标")
+                    bd.uncertain_nets.add(net_name)
+                    continue
+
                 drill_d = 0.0
                 if pdr and len(pdr) >= 2:
                     drill_d = fval(pdr[2] if pdr[1] == "oval" and len(pdr) >= 3 else pdr[1])
@@ -420,6 +433,9 @@ def load_kicad_board(pcb_path: Path) -> BoardData:
                 )
                 if ref and pin_num and net_name:
                     bd.net_to_pins[net_name].append((ref, pin_num))
+                    for fn in find_children(pad, "pinfunction"):
+                        if len(fn) == 2 and fn[1]:
+                            bd.pin_functions[ref, pin_num].add(str(fn[1]).strip().upper())
 
     parent = pcb_path.parent
     drc_json = parent / "drc.json"
@@ -466,6 +482,8 @@ def load_kicad_board(pcb_path: Path) -> BoardData:
                     pair = (nd.get("ref", ""), nd.get("pin", ""))
                     if nname and pair not in bd.net_to_pins[nname]:
                         bd.net_to_pins[nname].append(pair)
+                    if nname and nd.get("pinfunction"):
+                        bd.pin_functions[pair].add(nd.get("pinfunction").strip().upper())
         except ET.ParseError:
             bd.incomplete.append("XML 网表格式无效")
     else:
@@ -478,6 +496,24 @@ def load_kicad_board(pcb_path: Path) -> BoardData:
                 bd.sch_pin_types[m.group(1)] += 1
 
     return bd
+
+
+def _symbol_functions(symbol):
+    """Join live PIN attributes by parent ID, never by order or graphic position."""
+    if not symbol or symbol.type != "SYMBOL":
+        return {}
+    fields = {pid: collections.defaultdict(set) for pid, _ in symbol.all("PIN")}
+    for _, attr in symbol.all("ATTR"):
+        key, value = attr.get("key"), attr.get("value")
+        pin = fields.get(attr.get("parentId"))
+        if pin is not None and key in ("Pin Number", "Pin Name") and value is not None:
+            pin[key].add(str(value).strip().upper())
+    functions = collections.defaultdict(set)
+    for attrs in fields.values():
+        numbers = attrs["Pin Number"]
+        if len(numbers) == 1:
+            functions[next(iter(numbers))].update(attrs["Pin Name"])
+    return functions
 
 
 def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
@@ -501,7 +537,7 @@ def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
     poured_ids: set[str] = set()
     pour_id_to_idx: dict[str, int] = {}
     comp_id_to_ref: dict[str, str] = {}
-    poses, feet, links, devices = {}, {}, {}, {}
+    poses, feet, links, devices, bom = {}, {}, {}, {}, {}
     free_pads = []
     for (rtype, record_id), (_, b) in pcb.records.items():
         if b is None:
@@ -603,6 +639,8 @@ def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
             }
         elif rtype == "ATTR":
             pid = str(b.get("parentId") or "")
+            if b.get("key") == "Add into BOM":
+                bom[pid] = str(b.get("value")).lower() in ("no", "false", "0")
             if b.get("key") == "Device":
                 devices[pid] = b.get("value")
             if b.get("key") == "Footprint":
@@ -620,6 +658,7 @@ def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
             key = (owner, pad_id)
             if key in links:
                 bd.incomplete.append("重复 PAD_NET")
+                bd.uncertain_nets.update((links[key][1], str(b.get("padNet") or "")))
             links[key] = (str(pin), str(b.get("padNet") or ""))
 
     def append_pad(ref, raw, net, pose):
@@ -634,10 +673,19 @@ def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
             bd.net_to_pins[net].append((ref, pad.number))
 
     bd.pad_links = len(links)
+    symbol_cache = {}
     for cid, component in poses.items():
         ref = comp_id_to_ref[cid]
         device = docs.get(devices.get(cid) or (component.get("attrs") or {}).get("Device"))
         defaults = (device.meta.get("attributes") or {}) if device else {}
+        if cid in bom:
+            bd.components[ref]["dnp"] = bom[cid]
+        if ref.startswith("U"):
+            symbol_id = defaults.get("Symbol")
+            if symbol_id not in symbol_cache:
+                symbol_cache[symbol_id] = _symbol_functions(docs.get(symbol_id))
+            for number, functions in symbol_cache[symbol_id].items():
+                bd.pin_functions[ref, number].update(functions)
         fp = docs.get(feet.get(cid) or defaults.get("Footprint"))
         pads = dict(fp.all("PAD")) if fp and fp.type == "FOOTPRINT" else {}
         if not pads or component.get("layerId") not in (1, 2):
@@ -648,10 +696,12 @@ def load_epro2_board(epro_path: Path, board_id: str | None = None) -> BoardData:
             pin, net = links.pop((cid, pad_id), (None, ""))
             if raw.get("num") and pin != str(raw["num"]):
                 bd.incomplete.append(f"{ref} 焊盘编号与 PAD_NET 不符或关联缺失")
+                bd.uncertain_nets.add(net)
             append_pad(ref, raw, net, pose)
     for raw in free_pads:
         append_pad("", raw, raw.get("netName") or "", None)
     if links:
+        bd.uncertain_nets.update(net for _, net in links.values())
         bd.incomplete.append(f"{len(links)} 个 PAD_NET 缺少物理焊盘")
 
     for pid, idx in pour_id_to_idx.items():
@@ -683,8 +733,8 @@ DIFF_PAT = re.compile(
 
 def evaluate_board(
     bd: BoardData, tier_cfg: dict[str, Any], ai_cfg: dict[str, Any]
-) -> list[dict[str, str]]:
-    findings: list[dict[str, str]] = []
+) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
 
     def add(level: str, rule: str, title: str, detail: str, fix: str) -> None:
         findings.append(
@@ -1192,51 +1242,8 @@ def evaluate_board(
                 "为 IC 电源脚、推挽输出、开漏脚恢复真实电气类型后重跑 ERC，并完成三态电源死锁表核签。",
             )
 
-    # AI-102: Greedy Auto-Placer Passive Scattering Detector
-    scatter_rules = [
-        (re.compile(r"BTST|BOOT.*SW", re.I), fval(ai_cfg.get("max_btst_cap_distance_mm"), 4.0), "开关电源自举电容"),
-        (re.compile(r"_FB$|FB_", re.I), fval(ai_cfg.get("max_fb_resistor_distance_mm"), 6.0), "电源高阻反馈分压"),
-        (re.compile(r"_XI$|_XO$|XTAL", re.I), fval(ai_cfg.get("max_xtal_distance_mm"), 5.0), "晶振及负载电容"),
-        (re.compile(r"REXT|ILIM|_ILM$|_TS$", re.I), fval(ai_cfg.get("max_rext_ilim_distance_mm"), 6.0), "精密电流/阻抗/温感基准"),
-        (re.compile(r"MCLK", re.I), fval(ai_cfg.get("max_mclk_series_distance_mm"), 8.0), "高速时钟匹配串阻"),
-    ]
-    scattered_hits = []
-    for ref, comp in bd.components.items():
-        if not ref.startswith(("R", "C", "Y", "X")) or comp["dnp"]:
-            continue
-        my_nets = {
-            p["net"]
-            for p in pads_by_ref.get(ref, [])
-            if p["net"] and p["net"] != "GND"
-        }
-        for n in my_nets:
-            for pat, max_d, label in scatter_rules:
-                if pat.search(n):
-                    peer_ics = [
-                        pr
-                        for pr, _ in bd.net_to_pins.get(n, [])
-                        if pr != ref and pr.startswith("U") and pr in bd.components
-                    ]
-                    if peer_ics:
-                        d_min = min(
-                            math.hypot(
-                                comp["x"] - bd.components[pr]["x"],
-                                comp["y"] - bd.components[pr]["y"],
-                            )
-                            for pr in peer_ics
-                        )
-                        if d_min > max_d:
-                            scattered_hits.append(
-                                f"{ref}({label}, 网 {n}) 距 {peer_ics[0]} 达 {d_min:.1f}mm (上限 {max_d:.0f}mm)"
-                            )
-    if scattered_hits:
-        add(
-            "BLOCK",
-            "AI-102",
-            f"AI 自动摆件将 {len(scattered_hits)} 颗关键模拟/时钟阻容甩飞超限！",
-            "典型偏移: " + "；".join(scattered_hits[:6]),
-            "禁止无拓扑亲和度的网格回退摆件；将自举电容、高阻 FB 分压、REXT/ILIM 及晶振紧贴所属 IC 引脚 (≤2~5mm) 锁定。",
-        )
+    # AI-102: critical passive placement and feedback topology
+    findings.extend(check_placement(bd, ai_cfg))
 
     # AI-103: Exposed Thermal Pad 0-Via & Negative-Rail Short-Circuit Guard
     zero_via_eps = []
