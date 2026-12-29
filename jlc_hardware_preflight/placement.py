@@ -1,6 +1,7 @@
 """AI-102. Screen placement using actual pad pairs and the populated circuit."""
 from __future__ import annotations
 
+import json
 import math
 import re
 from collections import Counter, defaultdict
@@ -61,6 +62,24 @@ class _Connections:
             p["ref"] in self.board.components and p["pin"] and self.count[_key(p)] == 1
             and self.nodes[_key(p)] == {net} and len(self.functions(p)) <= 1
             for p in pads))
+
+    def strapped_ts(self, net, controllers):
+        """SLM6600 §pin 5: tying TS to VCC disables sensing. Require manual review."""
+        if len(controllers) != 2 or not self.consistent(net):
+            return None
+        supply, sense = controllers
+        ref = supply["ref"]
+        if (sense["ref"] != ref or supply["pin"] != "1" or sense["pin"] != "5"
+                or self.functions(supply) != {"VCC"} or self.functions(sense) != {"TS"}):
+            return None
+        value = self.board.components[ref].get("value", "")
+        # EasyEDA may store the part name in a serialized Value object.
+        if isinstance(value, str) and value.startswith("{"):
+            try:
+                value = json.loads(value).get("name")
+            except (ValueError, RecursionError):
+                return None
+        return ref if value == "SLM6600" else None
 
     def other_net(self, pad):
         pair = self.by_ref[pad["ref"]]
@@ -176,6 +195,13 @@ def check_placement(board: BoardData, cfg: dict[str, Any]) -> list[dict[str, Any
         for kind, pattern, field, default, label in _RULES:
             if not pattern.search(net) and not any(pattern.search(f) for f in functions):
                 continue
+            if kind == "rext" and "TS" in functions and not pattern.search(net):
+                ref = conn.strapped_ts(net, controllers)
+                if ref:
+                    grouped[ref].append((
+                        "REVIEW", f"{net} 上 TS（5 脚）与 VCC（1 脚）直接同网，"
+                        "需确认允许关闭电池温度检测，并单独复核输入去耦", []))
+                    continue
             limit = float(cfg.get(field, default))
             for pad in pads:
                 ref = pad["ref"]

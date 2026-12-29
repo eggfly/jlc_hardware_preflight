@@ -24,6 +24,77 @@ class PlacementTests(unittest.TestCase):
         hits = [x for x in report["findings"] if x["rule"] == "AI-102"]
         return report["status"], hits
 
+    @staticmethod
+    def strapped_charger(*, net="BUS5", vcc="BUS5", value="SLM6600", sense="TS", extra=()):
+        chip = part("U8", 7, 9, [
+            (0, 0, vcc, "VCC"), (0, 1, "PRG", "PROG"), (0, 2, "LED1", "CHRG"),
+            (0, 3, "LED2", "STATUS"), (3, 3, net, sense),
+        ]).replace('(property "Reference"', f'(property "Value" "{value}") (property "Reference"')
+        return board(chip, *extra,
+                     part("C1", 8, 7, [(0, 0, net, ""), (0, 1, "GND", "")]),
+                     part("R1", 29, 7, [(0, 0, net, ""), (0, 1, "LED", "")]),
+                     part("R2", 32, 9, [(0, 0, net, ""), (0, 1, "GND", "")]))
+
+    def test_strapped_ts_reviews_controller_instead_of_remote_supply_loads(self):
+        status, (hit,) = self.run_cad(self.strapped_charger())
+        self.assertEqual((status, hit["ref"], hit["measurements"]), ("REVIEW", "U8", []))
+        self.assertIn("TS", hit["message"])
+        self.assertIn("VCC", hit["message"])
+
+    def test_ts_strap_needs_exact_and_unambiguous_evidence(self):
+        for args in (dict(vcc="OTHER"), dict(value="SLM6600X"), dict(value=""),
+                     dict(net="SYS_ILIM", vcc="SYS_ILIM"), dict(sense="ILIM"),
+                     dict(extra=(part("U9", 8, 10, [(0, 0, "BUS5", "TS")]),))):
+            with self.subTest(args=args):
+                status, hits = self.run_cad(self.strapped_charger(**args))
+                self.assertEqual(status, "BLOCK")
+                self.assertIn("R1", {h["ref"] for h in hits if h["level"] == "BLOCK"})
+
+    def test_real_ts_divider_still_has_six_mm_limit(self):
+        def divider(dx):
+            return board(part("U3", 10, 12, [(0, 0, "N1", "TS"), (0, 1, "IN", "VCC")]),
+                         part("R4", 10 + dx, 12, [(0, 0, "N1", ""), (0, 1, "IN", "")]),
+                         part("R5", 10, 14, [(0, 0, "N1", ""), (1, 0, "GND", "")]))
+        self.assertEqual(self.run_cad(divider(6)), ("PASS", []))
+        status, (hit,) = self.run_cad(divider(6.01))
+        self.assertEqual((status, hit["ref"]), ("BLOCK", "R4"))
+
+    def test_epru_ts_strap_needs_a_valid_device_value_and_symbol(self):
+        rows = []
+        def add(kind, uid, **fields):
+            rows.append(json.dumps({"type": kind, "id": uid}) + "||" + json.dumps(fields) + "|")
+
+        add("DOCHEAD", "", docType="SYMBOL", uuid="charger-symbol")
+        for pin, name in (("5", "TS"), ("1", "VCC")):
+            add("PIN", pin)
+            for field, val in (("Pin Name", name), ("Pin Number", pin)):
+                add("ATTR", field + pin, parentId=pin, key=field, value=val)
+        add("DOCHEAD", "", docType="DEVICE", uuid="charger")
+        add("META", "meta", attributes={"Symbol": "charger-symbol", "Footprint": "chip"})
+        for fp, nums in (("chip", ("1", "5")), ("res", ("1", "2"))):
+            add("DOCHEAD", "", docType="FOOTPRINT", uuid=fp)
+            for num in nums:
+                add("PAD", num, num=num, centerX=0, centerY=int(num) * 40, layerId=1,
+                    defaultPad={"padType": "RECT", "width": 16, "height": 16})
+        add("DOCHEAD", "", docType="PCB", uuid="board")
+        for ref, fp, x, pins in (("U2", "chip", 100, ("1", "5")), ("R1", "res", 600, ("1", "2"))):
+            add("COMPONENT", ref, x=x, y=100, layerId=1, attrs={"Designator": ref, "Footprint": fp, "Value": "charger-mpn" if ref == "U2" else ""})
+            for pin in pins:
+                add("PAD_NET", json.dumps(["PAD_NET", ref, pin, pin]), padNet="BUS" if pin != "2" else "GND")
+        add("ATTR", "part", parentId="U2", key="Device", value="charger")
+        for value, expected in ((json.dumps({"name": "SLM6600"}), "REVIEW"), ("{", "BLOCK"),
+                                ('{"name":"SLM6600X"}', "BLOCK")):
+            source = "\n".join(rows).replace('"charger-mpn"', json.dumps(value))
+            status, (hit,) = self.run_cad(source + "\n")
+            self.assertEqual((status, hit["level"]), (expected, expected))
+
+    def test_ts_strap_does_not_mask_a_different_function(self):
+        source = self.strapped_charger().replace('(net "LED")', '(net "TIM_MCLK")')
+        source = source.replace('(net "PRG")', '(net "TIM_MCLK")')
+        status, hits = self.run_cad(source)
+        self.assertEqual(status, "BLOCK")
+        self.assertEqual({h["ref"] for h in hits if h["level"] == "BLOCK"}, {"R1"})
+
     def test_divider_distance_and_net_rename(self):
         for net in ("REG_FB", "FB", "$1N903", "N7"):
             with self.subTest(net=net):
